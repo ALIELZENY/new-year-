@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>for you</title>
+  <style>
+    :root {
+      --bg-dark: #090308;
+      --bg-wine: #260918;
+      --glass: rgba(22, 7, 16, 0.78);
+      --border: rgba(255, 130, 175, 0.28);
+      --ink: #fff0f6;
+      --muted: #e9bdd0;
+      --rose: #ff5d9e;
+      --gold: #ffd37d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background:
+        radial-gradient(circle at 50% 16%, rgba(255, 77, 141, 0.24), transparent 52%),
+        radial-gradient(circle at 15% 85%, rgba(199, 125, 255, 0.14), transparent 45%),
+        linear-gradient(165deg, var(--bg-dark), var(--bg-wine));
+      color: var(--ink);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .hearts-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .heart {
+      position: absolute;
+      bottom: -36px;
+      color: #ff7ab0;
+      opacity: 0;
+      user-select: none;
+      animation: floatHeart linear forwards;
+      text-shadow: 0 0 12px rgba(255, 93, 158, 0.65);
+    }
+    @keyframes floatHeart {
+      0% { transform: translateY(0) translateX(0) scale(0.75); opacity: 0; }
+      15% { opacity: 0.75; }
+      55% { transform: translateY(-55vh) translateX(var(--drift, 24px)) scale(1.05); opacity: 0.55; }
+      100% { transform: translateY(-112vh) translateX(calc(var(--drift, 24px) * -0.5)); opacity: 0; }
+    }
+
+    .box {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 490px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 38px rgba(255, 77, 141, 0.16);
+    }
+    .title {
+      margin: 0 0 4px;
+      font-size: 28px;
+      color: #ff9bc4;
+      text-shadow: 0 0 18px rgba(255, 93, 158, 0.45);
+    }
+    .sub {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .music-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .music-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .music-btn {
+      padding: 6px 14px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff5d9e, #c92a6a);
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 93, 158, 0.16), rgba(7, 2, 6, 0.94) 76%);
+      border: 1px solid rgba(255, 130, 175, 0.22);
+      margin-bottom: 14px;
+    }
+    #artCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .stage-controls {
+      position: absolute;
+      inset-inline: 10px;
+      bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .stage-badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: #ffd9e8;
+      background: rgba(18, 5, 12, 0.78);
+      border: 1px solid rgba(255, 180, 210, 0.28);
+    }
+    .stage-btns {
+      display: flex;
+      gap: 6px;
+    }
+    .mini-btn {
+      padding: 5px 11px;
+      font-size: 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 180, 210, 0.35);
+      background: rgba(24, 7, 16, 0.82);
+      color: #ffe6f0;
+      cursor: pointer;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+    }
+    input {
+      flex: 1;
+      padding: 13px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--ink);
+      font-size: 15px;
+      outline: none;
+      text-align: center;
+    }
+    input::placeholder { color: rgba(255, 222, 235, 0.55); }
+    button.unlock {
+      padding: 13px 22px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff5d9e, #b81d5c);
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(255, 93, 158, 0.35);
+    }
+    .error {
+      color: #ff8ab8;
+      font-size: 13px;
+      min-height: 20px;
+      margin-top: 10px;
+    }
+
+    .letter {
+      display: none;
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 18px;
+      line-height: 2;
+      font-size: 15.5px;
+      text-align: right;
+      max-height: 360px;
+      overflow-y: auto;
+      animation: fadeIn 0.6s ease;
+    }
+    .letter.show { display: block; }
+    .letter p { margin: 0 0 14px; }
+    .quote-chip {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--gold);
+      background: rgba(255, 211, 125, 0.1);
+      border: 1px solid rgba(255, 211, 125, 0.25);
+    }
+    .letter-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .again {
+      background: transparent;
+      color: #ff9bc4;
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts-layer" id="heartsLayer" aria-hidden="true"></div>
+
+  <div class="box">
+    <h1 class="title">for you ♡</h1>
+    <p class="sub">كلام كتير طالع من القلب</p>
+
+    <div class="music-bar">
+      <div class="music-info">
+        <span>♪</span>
+        <span id="songName">اسم الأغنية هنا</span>
+      </div>
+      <button class="music-btn" id="musicBtn" type="button">تشغيل</button>
+    </div>
+
+    <!-- حط ملف song.mp3 بجانب الصفحة أو رابط صوتي مباشر في src -->
+    <audio id="bgMusic" autoplay loop preload="auto">
+      <source src="song.mp3" type="audio/mpeg" />
+    </audio>
+
+    <div class="stage-wrap">
+      <canvas id="artCanvas"></canvas>
+      <div class="stage-controls">
+        <span class="stage-badge" id="stageBadge">باقة الورد</span>
+        <div class="stage-btns">
+          <button class="mini-btn" id="nextSceneBtn" type="button">الشكل التالي</button>
+          <button class="mini-btn" id="autoToggleBtn" type="button">تلقائي: شغال</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="lockScreen">
+      <div class="form-row">
+        <input id="secretInput" type="password" placeholder="اكتب كلمة السر" autocomplete="off" />
+        <button class="unlock" id="unlockBtn" type="button">افتح</button>
+      </div>
+      <div class="error" id="errorMsg"></div>
+    </div>
+    <div class="letter" id="letterBox">
+        <span class="quote-chip">✦ سنة جديدة وقلبي معاك ✦</span>
+      <p style="font-weight: 700; color: #ff9bc4;">لأغلى شخص على قلبي،</p>
+      <p>
+        بتبدأ سنة جديدة وأنا أكتر حاجة شايفها حلوة في طريقي هي وجودك. مش محتاج أكتب أرقام ولا أعدّ أيام، كفاية إنك لسه الأمان اللي برجعله في كل مرة الدنيا بتتقل فيها.
+      </p>
+      <p>
+        في السنة دي بتمنالك راحة بال ما تخلصش، وضحكة تطلع من قلبك من غير سبب، وأيام خفيفة، وخطوات تودّيك لكل حاجة نفسك فيها من غير تعب ولا كسرة خاطر.
+      </p>
+      <p>
+        شكرًا على صبرك، وعلى كلامك اللي بيطمن، وعلى إنك بتخلّي التفاصيل الصغيرة ليها طعم تاني. وجودك في حياتي بيخلّيني أستقبل السنة الجديدة وأنا مطمّن.
+      </p>
+      <p>
+        ومهما اتغيرت الظروف حوالينا، مكانتك جوايا ثابتة؛ سند، وونس، وحب أهدى وأعمق من أي كلام.
+      </p>
+      <p style="text-align: center; color: #ff7ab0; font-weight: 700; margin-bottom: 0;">
+        سنة حلوة بيك ومعاك ♥
+       ❤❤❤❤❤❤❤💕💕💞💕💕❣❣ بحبك اوييييييييييييييييي❤
+      </p>
+
+      <div class="letter-actions">
+        <button class="again" id="shuffleSceneBtn" type="button">بدّل شكل الورد/القلب</button>
+        <button class="again" id="resetBtn" type="button">اقفل وارجع</button>
+      </div>
+
+
+
+      
+
+
+    </div>
+  </div>
+
+  <script>
+    const SECRET_WORD = "love"; // غيّر كلمة السر هنا
+
+    const canvas = document.getElementById("artCanvas");
+    const ctx = canvas.getContext("2d");
+    const stageBadge = document.getElementById("stageBadge");
+    const nextSceneBtn = document.getElementById("nextSceneBtn");
+    const autoToggleBtn = document.getElementById("autoToggleBtn");
+
+    const glyphs = ["♥", "♡", "✦", "·", "love", "u", "*"];
+    const scenes = [
+      { name: "باقة ورد مضيئة", type: "bouquet", entry: "spiral" },
+      { name: "قلب كبير ينبض", type: "heart", entry: "explode" },
+      { name: "وردة متفتحة", type: "rose", entry: "rise" },
+      { name: "قلوب متشابكة", type: "doubleHeart", entry: "orbit" }
+    ];
+
+    let sceneIndex = 0;
+    let particles = [];
+    let phase = "build"; // build -> hold -> dissolve
+    let phaseTimer = 0;
+    let autoCycle = true;
+    let boostGlow = 0;
+
+    function createTargetPoints(scene, w, h) {
+      const cx = w * 0.5;
+      const cy = h * 0.48;
+      const pts = [];
+      const palette = ["#ff5d9e", "#ff85b8", "#ffd37d", "#c77dff", "#ff9ebb", "#f72585", "#ffe5ec"];
+
+      if (scene.type === "bouquet") {
+        const stemBottom = h * 0.92;
+        const stemTop = h * 0.52;
+        for (let s = -2; s <= 2; s++) {
+          for (let i = 0; i < 24; i++) {
+            const t = i / 24;
+            pts.push({
+              x: cx + s * 9 + s * 22 * (1 - t) + (Math.random() - 0.5) * 6,
+              y: stemTop + (stemBottom - stemTop) * t,
+              color: i > 17 ? "#ff7ab0" : "#52b788",
+              size: 7 + Math.random() * 4
+            });
+          }
+        }
+        const blooms = [
+          { x: cx, y: h * 0.25, r: 42, c: "#ff5d9e" },
+          { x: cx - 54, y: h * 0.31, r: 34, c: "#ffd37d" },
+          { x: cx + 54, y: h * 0.31, r: 34, c: "#c77dff" },
+          { x: cx - 30, y: h * 0.43, r: 32, c: "#ff85b8" },
+          { x: cx + 32, y: h * 0.43, r: 32, c: "#ffbe0b" },
+          { x: cx, y: h * 0.37, r: 28, c: "#ffe5ec" }
+        ];
+        blooms.forEach((b, bi) => {
+          for (let i = 0; i < 55; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const d = Math.sqrt(Math.random()) * b.r;
+            pts.push({
+              x: b.x + Math.cos(a) * d,
+              y: b.y + Math.sin(a) * d * 0.85,
+              color: i % 6 === 0 ? palette[(bi + i) % palette.length] : b.c,
+              size: 8 + Math.random() * 6
+            });
+          }
+        });
+      } else if (scene.type === "heart") {
+        const scale = Math.min(w, h) * 0.036;
+        for (let i = 0; i < 360; i++) {
+          const t = Math.random() * Math.PI * 2;
+          const layer = Math.pow(Math.random(), 0.45);
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+          pts.push({
+            x: cx + hx * scale * layer,
+            y: cy + hy * scale * layer - 6,
+            color: layer > 0.72 ? palette[i % 4] : "#ff5d9e",
+            size: 7 + Math.random() * 7
+          });
+        }
+      } else if (scene.type === "rose") {
+        const maxR = Math.min(w, h) * 0.34;
+        for (let i = 0; i < 360; i++) {
+          const angle = i * 0.38;
+          const r = (i / 360) * maxR;
+          const petalWave = Math.sin(angle * 5) * 10;
+          pts.push({
+            x: cx + Math.cos(angle) * (r + petalWave),
+            y: cy + Math.sin(angle) * (r * 0.88 + petalWave * 0.5) - 6,
+            color: i % 7 === 0 ? "#ffd37d" : (i % 2 === 0 ? "#ff5d9e" : "#ff9ebb"),
+            size: 7 + Math.random() * 6
+          });
+        }
+      } else {
+        const offsets = [
+          { dx: -w * 0.16, dy: -6, s: Math.min(w, h) * 0.024, c: "#ff5d9e" },
+          { dx: w * 0.16, dy: 4, s: Math.min(w, h) * 0.024, c: "#ffd37d" }
+        ];
+        offsets.forEach((o, oi) => {
+          for (let i = 0; i < 190; i++) {
+            const t = Math.random() * Math.PI * 2;
+            const r = Math.pow(Math.random(), 0.5);
+            const hx = 16 * Math.pow(Math.sin(t), 3);
+            const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            pts.push({
+              x: cx + o.dx + hx * o.s * r,
+              y: cy + o.dy + hy * o.s * r,
+              color: i % 8 === 0 ? "#ffe5ec" : (oi === 0 ? o.c : "#c77dff"),
+              size: 7 + Math.random() * 6
+            });
+          }
+        });
+      }
+      return pts;
+    }
+
+    function loadScene(index) {
+      sceneIndex = ((index % scenes.length) + scenes.length) % scenes.length;
+      const scene = scenes[sceneIndex];
+      stageBadge.textContent = scene.name;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      const targets = createTargetPoints(scene, w, h);
+
+      particles = targets.map((t, idx) => {
+        let sx = Math.random() * w;
+        let sy = Math.random() * h;
+        if (scene.entry === "spiral") {
+          const a = idx * 0.25;
+          sx = w * 0.5 + Math.cos(a) * w * 0.65;
+          sy = h * 0.5 + Math.sin(a) * h * 0.65;
+        } else if (scene.entry === "explode") {
+          sx = w * 0.5;
+          sy = h * 0.5;
+        } else if (scene.entry === "rise") {
+          sx = t.x + (Math.random() - 0.5) * 90;
+          sy = h + 40 + Math.random() * 90;
+        } else if (scene.entry === "orbit") {
+          sx = idx % 2 === 0 ? -30 : w + 30;
+          sy = Math.random() * h;
+        }
+        return {
+          tx: t.x, ty: t.y,
+          x: sx, y: sy,
+          vx: (Math.random() - 0.5) * 3.5,
+          vy: -1.5 - Math.random() * 2.5,
+          color: t.color,
+          size: t.size,
+          glyph: glyphs[Math.floor(Math.random() * glyphs.length)],
+          phase: Math.random() * Math.PI * 2
+        };
+      });
+
+      phase = "build";
+      phaseTimer = 0;
+      boostGlow = 1.1;
+    }
+
+    let lastTime = performance.now();
+    function renderArt(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      phaseTimer += dt;
+
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+      boostGlow = Math.max(0, boostGlow - dt * 0.7);
+
+      if (phase === "build" && phaseTimer > 2.6) {
+        phase = "hold";
+        phaseTimer = 0;
+      } else if (phase === "hold" && autoCycle && phaseTimer > 3.6) {
+        phase = "dissolve";
+        phaseTimer = 0;
+      } else if (phase === "dissolve" && phaseTimer > 1.2) {
+        loadScene(sceneIndex + 1);
+      }
+
+      const pulse = 1 + Math.sin(now * 0.004) * 0.025;
+      const cx = w * 0.5;
+      const cy = h * 0.48;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        if (phase === "dissolve") {
+          p.x += p.vx * 1.9;
+          p.y += p.vy * 1.9 - 1.2;
+        } else {
+          const targetX = cx + (p.tx - cx) * pulse;
+          const targetY = cy + (p.ty - cy) * pulse;
+          p.x += (targetX - p.x) * 0.075;
+          p.y += (targetY - p.y) * 0.075;
+        }
+
+        const twinkle = 0.55 + 0.45 * Math.sin(now * 0.005 + p.phase);
+        const alpha = phase === "dissolve" ? Math.max(0, 1 - phaseTimer / 1.2) : (0.58 + twinkle * 0.42);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 7 + twinkle * 9 + boostGlow * 12;
+        ctx.font = `700 ${Math.round(p.size)}px system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(p.glyph, p.x, p.y);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(renderArt);
+    }
+
+    loadScene(0);
+    requestAnimationFrame(renderArt);
+    window.addEventListener("resize", () => loadScene(sceneIndex));
+
+    nextSceneBtn.addEventListener("click", () => loadScene(sceneIndex + 1));
+    autoToggleBtn.addEventListener("click", () => {
+      autoCycle = !autoCycle;
+      autoToggleBtn.textContent = autoCycle ? "تلقائي: شغال" : "تلقائي: متوقف";
+    });
+
+    // قلوب متحركة في الخلفية
+    const heartsLayer = document.getElementById("heartsLayer");
+    const heartChars = ["♥", "♡", "💕", "💗", "💖"];
+    let heartTimer = null;
+
+    function spawnHeart(burst = false) {
+      const h = document.createElement("span");
+      h.className = "heart";
+      h.textContent = heartChars[Math.floor(Math.random() * heartChars.length)];
+      const size = 13 + Math.random() * 18;
+      const duration = 4.5 + Math.random() * 4.2;
+      const drift = (Math.random() * 90 - 45).toFixed(0) + "px";
+      h.style.left = (Math.random() * 100) + "%";
+      h.style.fontSize = size + "px";
+      h.style.setProperty("--drift", drift);
+      h.style.animationDuration = duration + "s";
+      if (burst) h.style.bottom = (15 + Math.random() * 45) + "%";
+      heartsLayer.appendChild(h);
+      setTimeout(() => h.remove(), duration * 1000 + 300);
+    }
+
+    function startHearts(ms) {
+      clearInterval(heartTimer);
+      heartTimer = setInterval(() => spawnHeart(false), ms);
+    }
+
+    for (let i = 0; i < 12; i++) setTimeout(() => spawnHeart(true), i * 90);
+    startHearts(360);
+
+    // الأغنية وكلمة السر
+    const music = document.getElementById("bgMusic");
+    const musicBtn = document.getElementById("musicBtn");
+    const input = document.getElementById("secretInput");
+    const btn = document.getElementById("unlockBtn");
+    const err = document.getElementById("errorMsg");
+    const lock = document.getElementById("lockScreen");
+    const letter = document.getElementById("letterBox");
+    const reset = document.getElementById("resetBtn");
+    const shuffleSceneBtn = document.getElementById("shuffleSceneBtn");
+    let userPausedMusic = false;
+
+    function updateMusicUI() {
+      musicBtn.textContent = music.paused ? "تشغيل" : "إيقاف";
+    }
+
+    async function tryAutoPlay() {
+      if (userPausedMusic) return;
+      try { await music.play(); } catch (e) {}
+      updateMusicUI();
+    }
+
+    window.addEventListener("DOMContentLoaded", tryAutoPlay);
+    tryAutoPlay();
+    document.addEventListener("pointerdown", () => { if (!userPausedMusic && music.paused) tryAutoPlay(); }, { once: true });
+    document.addEventListener("keydown", () => { if (!userPausedMusic && music.paused) tryAutoPlay(); }, { once: true });
+
+    musicBtn.addEventListener("click", async () => {
+      if (music.paused) {
+        userPausedMusic = false;
+        try { await music.play(); } catch (e) { err.textContent = "تأكد من وجود ملف song.mp3 أو رابط صوتي صحيح"; }
+      } else {
+        userPausedMusic = true;
+        music.pause();
+      }
+      updateMusicUI();
+    });
+    music.addEventListener("play", updateMusicUI);
+    music.addEventListener("pause", updateMusicUI);
+
+    async function unlock() {
+      if (input.value.trim().toLowerCase() === SECRET_WORD.toLowerCase()) {
+        err.textContent = "";
+        lock.style.display = "none";
+        letter.classList.add("show");
+        loadScene(1); // يدخل على قلب كبير ينبض لحظة الفتح
+        startHearts(170);
+        for (let i = 0; i < 16; i++) setTimeout(() => spawnHeart(true), i * 55);
+        await tryAutoPlay();
+      } else {
+        err.textContent = "كلمة السر مش مظبوطة، جرّب تاني";
+      }
+    }
+
+    btn.addEventListener("click", unlock);
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
+    shuffleSceneBtn.addEventListener("click", () => loadScene(sceneIndex + 1));
+    reset.addEventListener("click", () => {
+      input.value = "";
+      letter.classList.remove("show");
+      lock.style.display = "block";
+      loadScene(0);
+      startHearts(360);
+    });
+  </script>
+</body>
+</html>
